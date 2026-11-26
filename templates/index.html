@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerical Methods Calculator</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}};</script>
+<script defer src="{{ url_for('static', filename='vendor/mathjax/tex-svg.js') }}"></script>
+<script defer src="{{ url_for('static', filename='vendor/plotly.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<a class="skip" href="#calculator">ข้ามไปเครื่องคำนวณ</a>
+<header><a class="brand" href="/"><span class="brand-icon">ƒ</span><span>NUMERICAL<span class="brand-sub">METHODS LAB</span></span></a><span class="local"><i></i> LOCAL WORKSPACE</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">EXPLORE. ITERATE. UNDERSTAND.</p><h1>ทุกคำตอบ มี<span>วิธีคิด</span></h1><p>หารากของสมการ พร้อมมองเห็นคณิตศาสตร์ในทุกขั้นตอน</p></div><div class="intro-formula" aria-hidden="true">x<sub>n+1</sub> = x<sub>n</sub> − <span>f(x<sub>n</sub>) / f′(x<sub>n</sub>)</span></div></section>
+<div class="workspace">
+<section class="card calculator" id="calculator" aria-labelledby="calc-heading">
+<div class="section-title"><span class="number">01</span><h2 id="calc-heading">ตั้งค่าการคำนวณ</h2><span class="tag">INPUT</span></div>
+<form id="form">
+<label for="method">วิธีคำนวณ <span>Numerical method</span></label>
+<select id="method"><option value="bisection">Bisection Method</option><option value="false_position">False Position · Regula Falsi</option><option value="newton">Newton-Raphson Method</option></select>
+<p id="method-help" class="hint">แบ่งช่วงคร่อมรากออกเป็นสองส่วนในแต่ละรอบ</p>
+<label for="function">ฟังก์ชัน <span>f(x) = 0</span></label>
+<div class="function-wrap"><span>ƒ(x)</span><input id="function" placeholder="x^3 - x - 2" maxlength="240" autocomplete="off" spellcheck="false" required></div>
+<div class="examples"><span>ลองโจทย์</span><button type="button" data-example="x^3-x-2">x³ − x − 2</button><button type="button" data-example="cos(x)-x">cos(x) − x</button></div>
+<div class="keypad" id="keypad" aria-label="แป้นคณิตศาสตร์"></div>
+<div id="interval-fields" class="fields"><div><label for="xl">ขอบเขตซ้าย <span>xl</span></label><input id="xl" type="number" value="1" step="any"></div><div><label for="xr">ขอบเขตขวา <span>xr</span></label><input id="xr" type="number" value="2" step="any"></div></div>
+<div id="newton-fields" hidden><label for="x0">ค่าเริ่มต้น <span>x₀</span></label><input id="x0" type="number" value="1.5" step="any"><label class="checkbox"><input id="optional-bracket" type="checkbox"> ตรวจช่วงคร่อมรากเพิ่มเติม (ไม่รับประกันการลู่เข้า)</label></div>
+<div class="fields"><div><label for="tolerance">Tolerance</label><input id="tolerance" type="number" value="0.000001" min="0.00000000000001" max="1" step="any"></div><div><label for="max_iterations">รอบสูงสุด</label><input id="max_iterations" type="number" value="100" min="1" max="500" step="1"></div></div>
+<p class="hint">หยุดเมื่อ |f(x)| ≤ tolerance · ไม่ใช่ค่า Error (%)</p>
+<button id="check" class="secondary full" type="button">ตรวจสอบช่วง · Check Bracketing</button>
+<div id="bracket-status" class="notice" role="status" hidden></div>
+<div class="actions"><button id="calculate" class="primary" type="submit">คำนวณหาราก <span>→</span></button><button class="reset" type="reset" aria-label="ล้างค่าทั้งหมด">ล้างค่า</button></div>
+</form>
+</section>
+<section class="card results" aria-labelledby="results-heading">
+<div class="section-title"><span class="number">02</span><h2 id="results-heading">ผลลัพธ์และวิธีทำ</h2><span id="result-badge" class="tag">READY</span></div>
+<nav class="tabs" aria-label="ส่วนผลลัพธ์"><button class="active" data-tab="overview">Overview</button><button data-tab="steps">Step-by-Step</button><button data-tab="table">Iteration Table</button><button data-tab="graph">Graph</button><button data-tab="calculus">Calculus</button></nav>
+<div id="message" role="status" aria-live="polite" hidden></div>
+<section id="overview" class="pane"><div class="empty"><div class="orbit"><span>ƒ(x)</span><i></i><b></b></div><p class="eyebrow">YOUR NEXT DISCOVERY STARTS HERE</p><h2>เริ่มต้นจากสมการของคุณ</h2><p>เลือกวิธี กรอกฟังก์ชัน และกำหนดค่าเริ่มต้น<br>เราจะแสดงคำตอบพร้อมวิธีทำทีละขั้น</p><button class="secondary" id="try-example">ลองคำนวณ x³ − x − 2 →</button><div class="empty-features"><span>3 วิธีคำนวณ</span><span>อธิบายทุกขั้น</span><span>กราฟ Interactive</span></div></div></section>
+<section id="steps" class="pane" hidden><p class="placeholder">คำนวณสมการเพื่อดูวิธีทำทีละขั้น</p></section>
+<section id="table" class="pane" hidden><p class="placeholder">ตารางจะแสดงข้อมูลจริงจากแต่ละรอบ</p></section>
+<section id="graph" class="pane" hidden><p class="hint">เลือกแถวใน Iteration Table เพื่อดูเส้นและจุดของรอบนั้น · ลากเพื่อซูม ดับเบิลคลิกเพื่อคืนมุมมอง</p><div id="plot"></div></section>
+<section id="calculus" class="pane" hidden><p class="eyebrow">BEYOND ROOTS</p><h2>อนุพันธ์และปริพันธ์</h2><p class="hint">ใช้ฟังก์ชันทางซ้ายได้ทันที โดยไม่ต้องคำนวณหารากก่อน · ln และ log คือ logarithm ฐาน e</p><div class="fields"><div><label for="a">ขอบเขตล่าง a</label><input id="a" type="number" value="0" step="any"></div><div><label for="b">ขอบเขตบน b</label><input id="b" type="number" value="1" step="any"></div></div><label class="checkbox"><input id="definite" type="checkbox" checked> คำนวณปริพันธ์จำกัดเขตด้วย</label><button id="run-calculus" class="primary">คำนวณ Calculus →</button><div id="calculus-result"></div><div id="integral-plot"></div></section>
+</section>
+</div>
+<footer><span>NUMERICAL METHODS CALCULATOR</span><span>Python powered · คำนวณในเครื่องของคุณ</span><span>ความเข้าใจสำคัญพอ ๆ กับคำตอบ</span></footer>
+</main>
+</body></html>

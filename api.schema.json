@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Numerical Methods API — select the endpoint definition with $ref",
+  "$defs": {
+    "Function": {"type":"string","minLength":1,"maxLength":240},
+    "FiniteNumber": {"type":"number","minimum":-1e100,"maximum":1e100},
+    "NullableNumber": {"type":["number","null"]},
+    "CalculateRequest": {
+      "type":"object","required":["function","method"],
+      "properties": {
+        "function":{"$ref":"#/$defs/Function"},
+        "method":{"enum":["bisection","false_position","newton"]},
+        "xl":{"$ref":"#/$defs/FiniteNumber"},"xr":{"$ref":"#/$defs/FiniteNumber"},"x0":{"$ref":"#/$defs/FiniteNumber"},
+        "tolerance":{"type":"number","minimum":1e-14,"maximum":1,"default":0.000001},
+        "max_iterations":{"type":"integer","minimum":1,"maximum":500,"default":100}
+      },
+      "allOf":[{"if":{"properties":{"method":{"const":"newton"}}},"then":{"required":["x0"]},"else":{"required":["xl","xr"]}}]
+    },
+    "BracketRequest": {"type":"object","required":["function","xl","xr"],"properties":{"function":{"$ref":"#/$defs/Function"},"xl":{"$ref":"#/$defs/FiniteNumber"},"xr":{"$ref":"#/$defs/FiniteNumber"}}},
+    "CalculusRequest": {"type":"object","required":["function"],"dependentRequired":{"a":["b"],"b":["a"]},"properties":{"function":{"$ref":"#/$defs/Function"},"a":{"$ref":"#/$defs/FiniteNumber"},"b":{"$ref":"#/$defs/FiniteNumber"}}},
+    "GraphRequest": {"type":"object","required":["function"],"properties":{"function":{"$ref":"#/$defs/Function"},"a":{"$ref":"#/$defs/FiniteNumber"},"b":{"$ref":"#/$defs/FiniteNumber"}}},
+    "Bracket": {"type":"object","required":["status","message","xl","xr","f_xl","f_xr","product","continuity","endpoint_root"],"properties":{"status":{"enum":["bracketed","endpoint","uncertain","no_sign_change"]},"message":{"type":"string"},"xl":{"type":"number"},"xr":{"type":"number"},"f_xl":{"type":"number"},"f_xr":{"type":"number"},"product":{"$ref":"#/$defs/NullableNumber"},"continuity":{"type":["boolean","null"]},"endpoint_root":{"$ref":"#/$defs/NullableNumber"}}},
+    "Graph": {"type":"object","required":["x","y","warning"],"properties":{"x":{"type":"array","items":{"$ref":"#/$defs/NullableNumber"}},"y":{"type":"array","items":{"$ref":"#/$defs/NullableNumber"}},"warning":{"type":["string","null"]}}},
+    "Row": {"type":"object","required":["iteration","f_est","error_percent","absolute_step"],"properties":{"iteration":{"type":"integer","minimum":1},"xl":{"type":"number"},"xr":{"type":"number"},"x_est":{"type":"number"},"f_xl":{"type":"number"},"f_xr":{"type":"number"},"x_n":{"type":"number"},"f_xn":{"type":"number"},"derivative":{"type":"number"},"x_next":{"type":"number"},"f_est":{"type":"number"},"error_percent":{"$ref":"#/$defs/NullableNumber"},"absolute_step":{"$ref":"#/$defs/NullableNumber"},"next_xl":{"type":"number"},"next_xr":{"type":"number"}}},
+    "CalculateResponse": {
+      "type":"object","required":["success","method","original_function","derivative","root","f_at_root","iterations","final_error","convergence_status","stopping_reason","bracketing","iteration_table","steps","graph_data","warnings"],
+      "properties":{"success":{"type":"boolean"},"method":{"enum":["bisection","false_position","newton"]},"original_function":{"type":"string"},"derivative":{"type":"string"},"root":{"$ref":"#/$defs/NullableNumber"},"f_at_root":{"$ref":"#/$defs/NullableNumber"},"iterations":{"type":"integer","minimum":0},"final_error":{"$ref":"#/$defs/NullableNumber"},"convergence_status":{"enum":["converged","exact_root","max_iterations","numerical_failure","invalid_input"]},"stopping_reason":{"type":"string"},"bracketing":{"anyOf":[{"$ref":"#/$defs/Bracket"},{"type":"null"}]},"iteration_table":{"type":"array","items":{"$ref":"#/$defs/Row"}},"steps":{"type":"array","items":{"type":"object","required":["iteration","formula","explanation","error"],"properties":{"iteration":{"type":"integer"},"formula":{"type":"string"},"explanation":{"type":"string"},"error":{"type":"string"}}}},"graph_data":{"anyOf":[{"$ref":"#/$defs/Graph"},{"type":"null"}]},"warnings":{"type":"array","items":{"type":"string"}}}
+    },
+    "BracketResponse":{"type":"object","required":["success","bracketing"],"properties":{"success":{"const":true},"bracketing":{"$ref":"#/$defs/Bracket"}}},
+    "GraphResponse":{"type":"object","required":["success","graph_data"],"properties":{"success":{"const":true},"graph_data":{"$ref":"#/$defs/Graph"}}},
+    "CalculusResponse":{"type":"object","required":["success","function","derivative","antiderivative","integral_message","definite"],"properties":{"success":{"const":true},"function":{"type":"string"},"derivative":{"type":"string"},"antiderivative":{"type":["string","null"]},"integral_message":{"type":"string"},"definite":{"anyOf":[{"type":"null"},{"type":"object","required":["a","b","value","estimated_error","symbolic","graph"],"properties":{"a":{"type":"number"},"b":{"type":"number"},"value":{"type":"number"},"estimated_error":{"type":"number"},"symbolic":{"type":["string","null"]},"graph":{"anyOf":[{"$ref":"#/$defs/Graph"},{"type":"null"}]}}}]}}},
+    "Error":{"type":"object","required":["success","error"],"properties":{"success":{"const":false},"error":{"type":"string"},"convergence_status":{"enum":["invalid_input","numerical_failure"]}}}
+  }
+}
+
